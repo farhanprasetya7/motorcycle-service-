@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Servis Motor — Sistem Manajemen</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --text: #f0ede8;
+    --muted: #6b6b6b;
+    --success: #22c55e;
+    --warning: #eab308;
+    --danger: #ef4444;
+    --info: #3b82f6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-mark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .nav { padding: 16px 12px; flex: 1; }
+
+  .nav-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    padding: 8px 12px 4px;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent); color: #000; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 240px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    height: 60px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+
+  .btn-edit {
+    background: transparent;
+    color: var(--info);
+    border: 1px solid var(--info);
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-right: 6px;
+  }
+
+  .btn-edit:hover { background: var(--info); color: #fff; }
+
+  .content { padding: 32px; flex: 1; }
+
+  /* DASHBOARD STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  /* TABLE */
+  .table-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px 24px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  td {
+    padding: 14px 24px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: var(--surface2); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .badge-menunggu { background: rgba(234,179,8,0.15); color: var(--warning); }
+  .badge-dikerjakan { background: rgba(59,130,246,0.15); color: var(--info); }
+  .badge-selesai { background: rgba(34,197,94,0.15); color: var(--success); }
+  .badge-dibatalkan { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .badge-aktif { background: rgba(34,197,94,0.15); color: var(--success); }
+  .badge-tidak_aktif { background: rgba(107,107,107,0.15); color: var(--muted); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 480px;
+    max-width: 90vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: translateY(16px) scale(0.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: var(--surface2); }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.3s ease;
+    min-width: 280px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .toast.success { border-left: 3px solid var(--success); }
+  .toast.error { border-left: 3px solid var(--danger); }
+
+  @keyframes toastIn {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+  }
+
+  .mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">⚙ ServisMotor</div>
+    <div class="logo-sub">Management System</div>
+  </div>
+  <div class="nav">
+    <div class="nav-label">Menu</div>
+    <button class="nav-item active" onclick="navigate('dashboard', this)">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="navigate('pelanggan', this)">
+      <span class="icon">👤</span> Pelanggan
+    </button>
+    <button class="nav-item" onclick="navigate('motor', this)">
+      <span class="icon">🏍</span> Motor
+    </button>
+    <button class="nav-item" onclick="navigate('mekanik', this)">
+      <span class="icon">🔧</span> Mekanik
+    </button>
+    <button class="nav-item" onclick="navigate('servis', this)">
+      <span class="icon">📋</span> Order Servis
+    </button>
+  </div>
+  <div class="sidebar-footer">localhost:8080</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="topbar-title">Dashboard</div>
+    <button class="btn-primary" id="topbar-btn" style="display:none" onclick="openAddModal()">+ Tambah</button>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-label">Memuat...</div></div>
+      </div>
+      <div class="table-container">
+        <div class="table-header"><div class="table-title">Order Servis Terbaru</div></div>
+        <div id="dashboard-orders"><div class="loading">Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- PELANGGAN -->
+    <div class="page" id="page-pelanggan">
+      <div class="table-container">
+        <div class="table-header">
+          <div class="table-title">Daftar Pelanggan</div>
+        </div>
+        <div id="pelanggan-table"><div class="loading">Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- MOTOR -->
+    <div class="page" id="page-motor">
+      <div class="table-container">
+        <div class="table-header"><div class="table-title">Daftar Motor</div></div>
+        <div id="motor-table"><div class="loading">Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- MEKANIK -->
+    <div class="page" id="page-mekanik">
+      <div class="table-container">
+        <div class="table-header"><div class="table-title">Daftar Mekanik</div></div>
+        <div id="mekanik-table"><div class="loading">Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- ORDER SERVIS -->
+    <div class="page" id="page-servis">
+      <div class="table-container">
+        <div class="table-header"><div class="table-title">Order Servis</div></div>
+        <div id="servis-table"><div class="loading">Memuat data...</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+const API = '';
+let currentPage = 'dashboard';
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function navigate(page, el) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('page-' + page).classList.add('active');
+
+  const titles = { dashboard: 'Dashboard', pelanggan: 'Pelanggan', motor: 'Motor', mekanik: 'Mekanik', servis: 'Order Servis' };
+  document.getElementById('topbar-title').textContent = titles[page];
+  const showBtn = page !== 'dashboard';
+  document.getElementById('topbar-btn').style.display = showBtn ? 'block' : 'none';
+
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'pelanggan') loadPelanggan();
+  else if (page === 'motor') loadMotor();
+  else if (page === 'mekanik') loadMekanik();
+  else if (page === 'servis') loadServis();
+}
+
+// ─── API HELPER ───────────────────────────────────────────────────────────────
+async function api(path, method = 'GET', body = null) {
+  try {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API + path, opts);
+    if (!res.ok && res.status !== 400) {
+      return { success: false, message: `Server error: ${res.status} ${res.statusText}`, data: null };
+    }
+    return await res.json();
+  } catch (err) {
+    toast('Tidak dapat terhubung ke server. Pastikan backend berjalan di port 8080.', 'error');
+    return { success: false, message: err.message, data: null };
+  }
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e === undefined || e === null || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const res = await api('/api/dashboard/stats');
+  const s = res.data;
+  if (!s) return;
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Pelanggan</div><div class="stat-value">${s.totalPelanggan}</div></div>
+    <div class="stat-card"><div class="stat-label">Motor</div><div class="stat-value">${s.totalMotor}</div></div>
+    <div class="stat-card" style="--accent:#eab308"><div class="stat-label">Menunggu</div><div class="stat-value" style="color:var(--warning)">${s.orderMenunggu}</div></div>
+    <div class="stat-card" style="--accent:#3b82f6"><div class="stat-label">Dikerjakan</div><div class="stat-value" style="color:var(--info)">${s.orderDikerjakan}</div></div>
+    <div class="stat-card" style="--accent:#22c55e"><div class="stat-label">Selesai</div><div class="stat-value" style="color:var(--success)">${s.orderSelesai}</div></div>
+    <div class="stat-card" style="--accent:#a855f7"><div class="stat-label">Pendapatan Bulan Ini</div><div class="stat-value" style="color:#a855f7;font-size:1.1rem">Rp ${Number(s.pendapatanBulanIni||0).toLocaleString('id-ID')}</div></div>
+  `;
+  const orders = await api('/api/servis-order');
+  const data = (orders.data || []).slice(0, 10);
+  document.getElementById('dashboard-orders').innerHTML = data.length === 0
+    ? '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Belum ada order</div></div>'
+    : `<table><thead><tr><th>No. Order</th><th>Motor</th><th>Keluhan</th><th>Status</th></tr></thead><tbody>
+      ${data.map(o => `<tr>
+        <td class="mono">${o.nomorOrder}</td>
+        <td>${o.motor?.merk || '-'} ${o.motor?.tipe || ''}</td>
+        <td>${o.keluhan || '-'}</td>
+        <td><span class="badge badge-${o.status?.toLowerCase()}">${o.status}</span></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+// ─── PELANGGAN ────────────────────────────────────────────────────────────────
+async function loadPelanggan() {
+  const res = await api('/api/pelanggan');
+  const data = res.data || [];
+  document.getElementById('pelanggan-table').innerHTML = data.length === 0
+    ? '<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Belum ada pelanggan</div></div>'
+    : `<table><thead><tr><th>#</th><th>Nama</th><th>No. Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody>
+      ${data.map(p => `<tr>
+        <td class="mono">${p.id}</td>
+        <td>${p.nama}</td>
+        <td class="mono">${p.noTelepon}</td>
+        <td>${p.alamat || '-'}</td>
+        <td>
+          <button class="btn-edit" onclick="editPelanggan(${p.id},'${esc(p.nama)}','${esc(p.noTelepon)}','${esc(p.alamat||'')}')">Edit</button>
+          <button class="btn-danger" onclick="deletePelanggan(${p.id})">Hapus</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function openAddModal() {
+  if (currentPage === 'pelanggan') addPelangganModal();
+  else if (currentPage === 'motor') addMotorModal();
+  else if (currentPage === 'mekanik') addMekanikModal();
+  else if (currentPage === 'servis') addServisModal();
+}
+
+function addPelangganModal(data = {}) {
+  openModal(`
+    <div class="modal-title">${data.id ? 'Edit' : 'Tambah'} Pelanggan</div>
+    <div class="form-group"><label>Nama</label><input id="f-nama" value="${data.nama||''}" placeholder="Nama lengkap"></div>
+    <div class="form-group"><label>No. Telepon</label><input id="f-telp" value="${data.noTelepon||''}" placeholder="08xxxxxxxxxx"></div>
+    <div class="form-group"><label>Alamat</label><textarea id="f-alamat">${data.alamat||''}</textarea></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" onclick="savePelanggan(${data.id||'null'})">Simpan</button>
+    </div>`);
+}
+
+async function savePelanggan(id) {
+  const body = { nama: val('f-nama'), noTelepon: val('f-telp'), alamat: val('f-alamat') };
+  const res = id ? await api(`/api/pelanggan/${id}`, 'PUT', body) : await api('/api/pelanggan', 'POST', body);
+  if (res.success) { toast(res.message); closeModal(); loadPelanggan(); }
+  else toast(res.message, 'error');
+}
+
+function editPelanggan(id, nama, noTelepon, alamat) {
+  addPelangganModal({ id, nama, noTelepon, alamat });
+}
+
+async function deletePelanggan(id) {
+  if (!confirm('Hapus pelanggan ini?')) return;
+  const res = await api(`/api/pelanggan/${id}`, 'DELETE');
+  if (res.success) { toast('Pelanggan dihapus'); loadPelanggan(); }
+  else toast(res.message, 'error');
+}
+
+// ─── MOTOR ────────────────────────────────────────────────────────────────────
+async function loadMotor() {
+  const res = await api('/api/motor');
+  const data = res.data || [];
+  document.getElementById('motor-table').innerHTML = data.length === 0
+    ? '<div class="empty-state"><div class="empty-icon">🏍</div><div class="empty-text">Belum ada motor</div></div>'
+    : `<table><thead><tr><th>#</th><th>Merk / Tipe</th><th>No. Plat</th><th>Tahun</th><th>Pelanggan</th><th>Aksi</th></tr></thead><tbody>
+      ${data.map(m => `<tr>
+        <td class="mono">${m.id}</td>
+        <td><strong>${m.merk}</strong> ${m.tipe}</td>
+        <td class="mono">${m.nomorPlat}</td>
+        <td>${m.tahunPembuatan||'-'}</td>
+        <td>${m.pelanggan?.nama||'-'}</td>
+        <td>
+          <button class="btn-danger" onclick="deleteMotor(${m.id})">Hapus</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+async function addMotorModal() {
+  const pelRes = await api('/api/pelanggan');
+  const pelangganOpts = pelRes.data.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
+  openModal(`
+    <div class="modal-title">Tambah Motor</div>
+    <div class="form-group"><label>Merk</label><input id="f-merk" placeholder="Honda, Yamaha, dll"></div>
+    <div class="form-group"><label>Tipe</label><input id="f-tipe" placeholder="Beat, NMAX, dll"></div>
+    <div class="form-group"><label>No. Plat</label><input id="f-plat" placeholder="D 1234 ABC"></div>
+    <div class="form-group"><label>Tahun Pembuatan</label><input id="f-tahun" type="number" placeholder="2020"></div>
+    <div class="form-group"><label>Pelanggan</label><select id="f-pelanggan"><option value="">-- Pilih Pelanggan --</option>${pelangganOpts}</select></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" onclick="saveMotor()">Simpan</button>
+    </div>`);
+}
+
+async function saveMotor() {
+  const body = { merk: val('f-merk'), tipe: val('f-tipe'), nomorPlat: val('f-plat'), tahunPembuatan: parseInt(val('f-tahun'))||null, pelangganId: parseInt(val('f-pelanggan'))||null };
+  const res = await api('/api/motor', 'POST', body);
+  if (res.success) { toast(res.message); closeModal(); loadMotor(); }
+  else toast(res.message, 'error');
+}
+
+async function deleteMotor(id) {
+  if (!confirm('Hapus motor ini?')) return;
+  const res = await api(`/api/motor/${id}`, 'DELETE');
+  if (res.success) { toast('Motor dihapus'); loadMotor(); }
+  else toast(res.message, 'error');
+}
+
+// ─── MEKANIK ──────────────────────────────────────────────────────────────────
+async function loadMekanik() {
+  const res = await api('/api/mekanik');
+  const data = res.data || [];
+  document.getElementById('mekanik-table').innerHTML = data.length === 0
+    ? '<div class="empty-state"><div class="empty-icon">🔧</div><div class="empty-text">Belum ada mekanik</div></div>'
+    : `<table><thead><tr><th>#</th><th>Nama</th><th>No. Telepon</th><th>Spesialisasi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+      ${data.map(m => `<tr>
+        <td class="mono">${m.id}</td>
+        <td>${m.nama}</td>
+        <td class="mono">${m.noTelepon||'-'}</td>
+        <td>${m.spesialisasi||'-'}</td>
+        <td><span class="badge badge-${m.status?.toLowerCase()}">${m.status}</span></td>
+        <td>
+          <button class="btn-edit" onclick="toggleMekanik(${m.id})">Toggle Status</button>
+          <button class="btn-danger" onclick="deleteMekanik(${m.id})">Hapus</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function addMekanikModal(data = {}) {
+  openModal(`
+    <div class="modal-title">${data.id ? 'Edit' : 'Tambah'} Mekanik</div>
+    <div class="form-group"><label>Nama</label><input id="f-nama" value="${data.nama||''}" placeholder="Nama mekanik"></div>
+    <div class="form-group"><label>No. Telepon</label><input id="f-telp" value="${data.noTelepon||''}" placeholder="08xxxxxxxxxx"></div>
+    <div class="form-group"><label>Spesialisasi</label><input id="f-spesialis" value="${data.spesialisasi||''}" placeholder="Mesin, Kelistrikan, dll"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" onclick="saveMekanik(${data.id||'null'})">Simpan</button>
+    </div>`);
+}
+
+async function saveMekanik(id) {
+  const body = { nama: val('f-nama'), noTelepon: val('f-telp'), spesialisasi: val('f-spesialis') };
+  const res = id ? await api(`/api/mekanik/${id}`, 'PUT', body) : await api('/api/mekanik', 'POST', body);
+  if (res.success) { toast(res.message); closeModal(); loadMekanik(); }
+  else toast(res.message, 'error');
+}
+
+async function toggleMekanik(id) {
+  const res = await api(`/api/mekanik/${id}/toggle-status`, 'PATCH');
+  if (res.success) { toast('Status diubah'); loadMekanik(); }
+  else toast(res.message, 'error');
+}
+
+async function deleteMekanik(id) {
+  if (!confirm('Hapus mekanik ini?')) return;
+  const res = await api(`/api/mekanik/${id}`, 'DELETE');
+  if (res.success) { toast('Mekanik dihapus'); loadMekanik(); }
+  else toast(res.message, 'error');
+}
+
+// ─── ORDER SERVIS ─────────────────────────────────────────────────────────────
+async function loadServis() {
+  const res = await api('/api/servis-order');
+  const data = res.data || [];
+  document.getElementById('servis-table').innerHTML = data.length === 0
+    ? '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Belum ada order servis</div></div>'
+    : `<table><thead><tr><th>No. Order</th><th>Motor</th><th>Mekanik</th><th>Keluhan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+      ${data.map(o => `<tr>
+        <td class="mono">${o.nomorOrder}</td>
+        <td>${o.motor?.merk||'-'} ${o.motor?.tipe||''}<br><span class="mono">${o.motor?.nomorPlat||''}</span></td>
+        <td>${o.mekanik?.nama||'<span style="color:var(--muted)">Belum ditugaskan</span>'}</td>
+        <td>${o.keluhan||'-'}</td>
+        <td><span class="badge badge-${o.status?.toLowerCase()}">${o.status}</span></td>
+        <td>
+          <button class="btn-edit" onclick="updateStatusModal(${o.id},'${o.status}')">Update</button>
+          <button class="btn-danger" onclick="deleteServis(${o.id})">Hapus</button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+async function addServisModal() {
+  const [motorRes, mekanikRes] = await Promise.all([api('/api/motor'), api('/api/mekanik?aktif=true')]);
+  const motorOpts = motorRes.data.map(m => `<option value="${m.id}">${m.merk} ${m.tipe} — ${m.nomorPlat}</option>`).join('');
+  const mekanikOpts = mekanikRes.data.map(m => `<option value="${m.id}">${m.nama}</option>`).join('');
+  openModal(`
+    <div class="modal-title">Buat Order Servis</div>
+    <div class="form-group"><label>Motor</label><select id="f-motor"><option value="">-- Pilih Motor --</option>${motorOpts}</select></div>
+    <div class="form-group"><label>Mekanik (opsional)</label><select id="f-mekanik"><option value="">-- Pilih Mekanik --</option>${mekanikOpts}</select></div>
+    <div class="form-group"><label>Keluhan</label><textarea id="f-keluhan" placeholder="Deskripsikan keluhan pelanggan..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" onclick="saveServis()">Buat Order</button>
+    </div>`);
+}
+
+async function saveServis() {
+  const body = { motorId: parseInt(val('f-motor'))||null, mekanikId: parseInt(val('f-mekanik'))||null, keluhan: val('f-keluhan') };
+  const res = await api('/api/servis-order', 'POST', body);
+  if (res.success) { toast(res.message); closeModal(); loadServis(); }
+  else toast(res.message, 'error');
+}
+
+function updateStatusModal(id, currentStatus) {
+  openModal(`
+    <div class="modal-title">Update Status Order</div>
+    <div class="form-group"><label>Status Baru</label>
+      <select id="f-status">
+        <option value="MENUNGGU" ${currentStatus==='MENUNGGU'?'selected':''}>MENUNGGU</option>
+        <option value="DIKERJAKAN" ${currentStatus==='DIKERJAKAN'?'selected':''}>DIKERJAKAN</option>
+        <option value="SELESAI" ${currentStatus==='SELESAI'?'selected':''}>SELESAI</option>
+        <option value="DIBATALKAN" ${currentStatus==='DIBATALKAN'?'selected':''}>DIBATALKAN</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Diagnosa (opsional)</label><textarea id="f-diagnosa" placeholder="Hasil diagnosa mekanik..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" onclick="saveStatus(${id})">Update</button>
+    </div>`);
+}
+
+async function saveStatus(id) {
+  const body = { status: val('f-status'), diagnosa: val('f-diagnosa') };
+  const res = await api(`/api/servis-order/${id}/status`, 'PATCH', body);
+  if (res.success) { toast(res.message); closeModal(); loadServis(); }
+  else toast(res.message, 'error');
+}
+
+async function deleteServis(id) {
+  if (!confirm('Hapus order servis ini?')) return;
+  const res = await api(`/api/servis-order/${id}`, 'DELETE');
+  if (res.success) { toast('Order dihapus'); loadServis(); }
+  else toast(res.message, 'error');
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function val(id) { return document.getElementById(id)?.value || ''; }
+function esc(s) { return (s||'').replace(/'/g, "\\'"); }
+
+// Init
+loadDashboard();
+</script>
+</body>
+</html>

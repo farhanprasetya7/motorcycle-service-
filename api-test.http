@@ -1,0 +1,188 @@
+### ============================================
+### 🏍️ SERVIS MOTOR API - Test dengan REST Client
+### Install extension: humao.rest-client
+### ============================================
+
+@baseUrl = http://localhost:8080/api
+
+### ------ DASHBOARD ------
+
+### 📊 Statistik Dashboard
+GET {{baseUrl}}/dashboard/stats
+Content-Type: application/json
+
+###
+
+### ------ PELANGGAN ------
+
+### 📋 Daftar Semua Pelanggan
+GET {{baseUrl}}/pelanggan
+
+###
+
+### 🔍 Cari Pelanggan by Nama
+GET {{baseUrl}}/pelanggan?nama=Budi
+
+###
+
+### 📌 Detail Pelanggan by ID
+GET {{baseUrl}}/pelanggan/1
+
+###
+
+### ➕ Tambah Pelanggan Baru
+POST {{baseUrl}}/pelanggan
+Content-Type: application/json
+
+{
+  "nama": "Siti Aminah",
+  "noTelepon": "085678901234",
+  "alamat": "Jl. Cihampelas No. 20, Bandung"
+}
+
+###
+
+### ✏️ Update Pelanggan
+PUT {{baseUrl}}/pelanggan/1
+Content-Type: application/json
+
+{
+  "nama": "Budi Santoso Updated",
+  "noTelepon": "081234567890",
+  "alamat": "Jl. Merdeka No. 99, Bandung"
+}
+
+###
+
+### ------ MOTOR ------
+
+### 📋 Daftar Semua Motor
+GET {{baseUrl}}/motor
+
+###
+
+### 🔍 Motor Milik Pelanggan
+GET {{baseUrl}}/motor?pelangganId=1
+
+###
+
+### ➕ Tambah Motor
+POST {{baseUrl}}/motor
+Content-Type: application/json
+
+{
+  "merk": "Yamaha",
+  "tipe": "Aerox 155",
+  "nomorPlat": "D 4321 XYZ",
+  "tahunPembuatan": 2022,
+  "nomorRangka": "MH3SG3120NK123456",
+  "nomorMesin": "G3E123456",
+  "pelangganId": 1
+}
+
+###
+
+### ------ MEKANIK ------
+
+### 📋 Daftar Semua Mekanik
+GET {{baseUrl}}/mekanik
+
+###
+
+### 📋 Mekanik Aktif Saja
+GET {{baseUrl}}/mekanik?aktif=true
+
+###
+
+### ➕ Tambah Mekanik
+POST {{baseUrl}}/mekanik
+Content-Type: application/json
+
+{
+  "nama": "Dani Prasetyo",
+  "noTelepon": "087654321098",
+  "spesialisasi": "Rem & Suspensi"
+}
+
+###
+
+### 🔄 Toggle Status Mekanik (Aktif/Tidak Aktif)
+PATCH {{baseUrl}}/mekanik/1/toggle-status
+
+###
+
+### ------ ORDER SERVIS ------
+
+### 📋 Semua Order Servis
+GET {{baseUrl}}/servis-order
+
+###
+
+### 🔍 Filter Order by Status
+GET {{baseUrl}}/servis-order?status=MENUNGGU
+
+###
+
+### 🔍 Order by Motor
+GET {{baseUrl}}/servis-order?motorId=1
+
+###
+
+### 📌 Detail Order
+GET {{baseUrl}}/servis-order/1
+
+###
+
+### ➕ Buat Order Servis Baru
+POST {{baseUrl}}/servis-order
+Content-Type: application/json
+
+{
+  "motorId": 1,
+  "mekanikId": 1,
+  "keluhan": "Mesin ngelitik dan boros BBM",
+  "detailServis": [
+    {
+      "tipeItem": "JASA",
+      "namaItem": "Tune Up",
+      "jumlah": 1,
+      "hargaSatuan": 100000
+    },
+    {
+      "tipeItem": "SPAREPART",
+      "namaItem": "Busi NGK Iridium",
+      "jumlah": 1,
+      "hargaSatuan": 65000
+    },
+    {
+      "tipeItem": "SPAREPART",
+      "namaItem": "Oli Mesin Shell 0.8L",
+      "jumlah": 1,
+      "hargaSatuan": 55000
+    }
+  ]
+}
+
+###
+
+### 🔄 Update Status ke DIKERJAKAN
+PATCH {{baseUrl}}/servis-order/3/status
+Content-Type: application/json
+
+{
+  "status": "DIKERJAKAN",
+  "diagnosa": "Busi aus, settingan udara tidak tepat"
+}
+
+###
+
+### ✅ Update Status ke SELESAI
+PATCH {{baseUrl}}/servis-order/3/status
+Content-Type: application/json
+
+{
+  "status": "SELESAI",
+  "diagnosa": "Busi diganti, karburator disetel ulang. Motor sudah normal"
+}
+
+###
